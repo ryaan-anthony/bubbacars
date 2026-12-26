@@ -16,6 +16,8 @@ Bubba is a puppy who likes cars. Wander an open island, touch any parked car or 
 - `store/` artwork for a store listing.
 
 ## Get the app
+On your phone, download `BubbaCars.apk` from the [latest release](https://github.com/ryaan-anthony/bubbacars/releases/latest) and open it. Pushing a tag such as `v1.1` tests and publishes a new one.
+
 Every pull request and every push to `main` builds an APK: open the run under **Actions > Android** and download **BubbaCars-apk**. To build it locally, run `./gradlew assembleRelease` in `android/`.
 
 `android/app/sideload.keystore` only signs builds for installing on your own devices, and its password is public. A Google Play release needs a separate private key that is never committed.

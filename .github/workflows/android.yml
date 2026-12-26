@@ -1,6 +1,6 @@
 name: Android
 on:
-  push: { branches: [main] }
+  push: { branches: [main], tags: ['v*'] }
   pull_request:
   workflow_dispatch:
 permissions: { contents: read }
@@ -45,3 +45,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: phone-screenshots, path: shots }
+  # runs only for a version tag, such as v1.0, and only after the phone test passes
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: phone
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: BubbaCars-apk }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" BubbaCars.apk --repo "$GITHUB_REPOSITORY" --title "BubbaCars $GITHUB_REF_NAME" --notes "Download BubbaCars.apk on an Android phone (Android 8 or newer) and open it to install. Works offline and asks for no permissions."
