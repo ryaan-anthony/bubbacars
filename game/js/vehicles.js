@@ -214,7 +214,7 @@ export const KINDS = {
       b.ball(LAMP, .17, .14, .12, 0, .95, 1.5);
     },
     extra(root, v) {
-      const p = new T.Group(); p.position.set(0, 3.5, -.55); const b = new Builder().cyl(DARK, .2, .2, .2, 0, 0, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; b.box('#3a3b45', .3, .05, 2.6, Math.sin(a) * 1.4, .05, Math.cos(a) * 1.4, .02, 0, a, 0).box('#ffd23e', .31, .055, .4, Math.sin(a) * 2.5, .05, Math.cos(a) * 2.5, .02, 0, a, 0); } p.add(mesh(b, paint)); root.add(p); v.rotor = p;
+      const p = new T.Group(); p.position.set(0, 3.5, -.55); const b = new Builder().cyl(DARK, .2, .2, .2, 0, 0, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; b.box('#3a3b45', .3, .05, 2.6, Math.sin(a) * 1.4, .05, Math.cos(a) * 1.4, .02, 0, a, 0).box('#ffd23e', .33, .08, .4, Math.sin(a) * 2.5, .05, Math.cos(a) * 2.5, .02, 0, a, 0); } p.add(mesh(b, paint)); root.add(p); v.rotor = p;
       const t = new T.Group(); t.position.set(.18, 2.2, -3.85); t.add(mesh(new Builder().box('#3a3b45', .05, 1.2, .13, 0, 0, 0, .02).box('#3a3b45', .05, .13, 1.2, 0, 0, 0, .02), paint)); root.add(t); v.tailRotor = t;
     }
   },
