@@ -55,4 +55,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: BubbaCars-apk }
       - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "$GITHUB_REF_NAME" BubbaCars.apk --repo "$GITHUB_REPOSITORY" --title "BubbaCars $GITHUB_REF_NAME" --notes "Download BubbaCars.apk on an Android phone (Android 8 or newer) and open it to install. Works offline and asks for no permissions."
+        run: |
+          # the release already exists when it was made on github.com; then only the APK is missing
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "BubbaCars $GITHUB_REF_NAME" --notes "Download BubbaCars.apk on an Android phone (Android 8 or newer) and open it to install. Works offline and asks for no permissions."
+          gh release upload "$GITHUB_REF_NAME" BubbaCars.apk --clobber --repo "$GITHUB_REPOSITORY"
