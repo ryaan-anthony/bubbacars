@@ -56,13 +56,13 @@ export function makeCritters(scene, free, snd) {
     d.p.rotation.set(d.lie * 1.4, 0, walk * Math.sin(d.t * 9) * .17 * (1 - d.lie)); d.p.position.y = walk * Math.abs(Math.sin(d.t * 9)) * .04; const f = d.lie * 1.1 + (walk ? .3 + Math.sin(d.t * 9) * .15 : .06 + Math.max(0, Math.sin(d.t * .9) - .93) * 8 * Math.abs(Math.sin(d.t * 16))); d.fl[0].rotation.z = -f; d.fl[1].rotation.z = f;
   }
 
-  // ---- little birds: groups that hop about and take off when someone comes near, and two flocks always on the wing
-  const G = 64, PER = 5, SKY = 2, N = (G + SKY) * PER, C = ['#ff6b5e', '#4aa8f0', '#ffd23e', '#f7f7f7', '#8fd16a', '#c79cf5'].map(c => new T.Color(c));
+  // ---- little birds: groups that hop about and take off when someone comes near
+  const G = 64, PER = 5, N = G * PER, C = ['#ff6b5e', '#4aa8f0', '#ffd23e', '#f7f7f7', '#8fd16a', '#c79cf5'].map(c => new T.Color(c));
   const bodyG = new Builder().ball('#ffffff', .15, .14, .24, 0, 0, 0, 0, 0, 0, 10).ball('#ffffff', .12, .12, .12, 0, .13, .17, 0, 0, 0, 10).box('#e8e8e8', .1, .03, .22, 0, .03, -.3, .01, .25).add(new T.ConeGeometry(.035, .11, 6), '#e08a2a', 0, .12, .31, Math.PI / 2).ball('#222222', .02, .02, .02, .07, .16, .26, 0, 0, 0, 6).ball('#222222', .02, .02, .02, -.07, .16, .26, 0, 0, 0, 6).build();
   const wingG = q => new Builder().ball('#ffffff', .2, .025, .12, q * .18, 0, 0, 0, 0, 0, 8).build();
   const inst = [bodyG, wingG(-1), wingG(1)].map(g => { const m = new T.InstancedMesh(g, matte, N); m.castShadow = true; m.frustumCulled = false; scene.add(m); return m; });
   const groups = [], birds = [], land = (x0, z0, a, b) => { for (let i = 0; i < 30; i++) { const t = rand(0, TAU), r = rand(a, b), x = x0 + Math.cos(t) * r, z = z0 + Math.sin(t) * r; if (Math.hypot(x, z) < 300 && lakeD(x, z) > 3 && height(x, z) > -.1 && free(x, z, 1.4)) return [x, z]; } return null; };
-  for (let g = 0; g < G + SKY; g++) { const p = g < G ? land(0, 0, 8, 295) || [10, -30] : [0, 0], q = { x: p[0], z: p[1], sky: g >= G ? g - G + 1 : 0, fly: 0 }; groups.push(q); for (let i = 0; i < PER; i++) { const b = { q, i, ox: rand(-1.5, 1.5), oz: rand(-1.5, 1.5), x: p[0], y: 0, z: p[1], h: rand(0, TAU), t: rand(0, 9), hop: rand(0, 2), px: 0, pz: 0 }; birds.push(b); b.c = C[(g + (i > 2)) % 6]; inst.forEach(m => m.setColorAt(birds.length - 1, b.c)); } }
+  for (let g = 0; g < G; g++) { const p = land(0, 0, 8, 295) || [10, -30], q = { x: p[0], z: p[1], fly: 0 }; groups.push(q); for (let i = 0; i < PER; i++) { const b = { q, i, ox: rand(-1.5, 1.5), oz: rand(-1.5, 1.5), x: p[0], y: 0, z: p[1], h: rand(0, TAU), t: rand(0, 9), hop: rand(0, 2), px: 0, pz: 0 }; birds.push(b); b.c = C[(g + (i > 2)) % 6]; inst.forEach(m => m.setColorAt(birds.length - 1, b.c)); } }
   const o = new T.Object3D(), w = new T.Object3D(); o.add(w); o.rotation.order = 'YXZ';
   let time = 0, first = true;
   return {
@@ -72,17 +72,15 @@ export function makeCritters(scene, free, snd) {
       for (const d of ducks) if (first || Math.hypot(d.x - focus.x, d.z - focus.z) < 60) duckTick(d, dt, movers);
       if (first || Math.hypot(SNOW[0] - focus.x, SNOW[1] - focus.z) < 85) for (const d of pens) penTick(d, dt, movers);
       for (const g of groups) {
-        if (g.sky) continue;
         if (g.fly <= 0) { const m = movers.find(m => m.y < 4 && Math.hypot(m.x - g.x, m.z - g.z) < 4.2 + (m.len || 0) + Math.min(4, Math.hypot(m.vx || 0, m.vz || 0) * .35)); if (m) { const p = land(g.x, g.z, 22, 42); if (p) { g.from = [g.x, g.z]; g.to = p; g.fly = g.dur = 1 + Math.hypot(p[0] - g.x, p[1] - g.z) / 9; if (Math.hypot(g.x - focus.x, g.z - focus.z) < 22) snd.wings(); } } }
         else { g.fly -= dt; if (g.fly <= 0) { g.fly = 0; g.x = g.to[0]; g.z = g.to[1]; } }
       }
       let i = 0; // only the birds near the view are drawn
       birds.forEach(b => {
-        const q = b.q; if (!q.sky && q.fly <= 0 && Math.hypot(q.x - focus.x, q.z - focus.z) > 48) return; b.t += dt; let flap = 0, pitch = 0;
-        if (q.sky) { const s = q.sky === 1 ? 1 : -1, a = s * time * .22 + q.sky * 2, k = b.i - 2, cx = focus.x + Math.cos(a) * 36, cz = focus.z - 13 + Math.sin(a * 1.3) * 12, nx = -Math.sin(a) * 36 * s, nz = Math.cos(a * 1.3) * 15.6 * s; b.h = Math.atan2(nx, nz); b.x = cx - Math.sin(b.h) * Math.abs(k) * .9 + Math.cos(b.h) * k * .9; b.z = cz - Math.cos(b.h) * Math.abs(k) * .9 - Math.sin(b.h) * k * .9; b.y = 3.6 + q.sky + Math.sin(b.t * 1.6 + k) * .3 + focus.y; flap = Math.sin(b.t * 15) * (Math.sin(b.t * .9 + k) > -.4 ? 1 : .1); }
-        else if (q.fly > 0) { const k = Math.min(1, Math.max(0, (q.dur - q.fly) / q.dur * 1.12 - b.i * .03)), e = k * k * (3 - 2 * k), x = q.from[0] + (q.to[0] - q.from[0]) * e + b.ox + Math.sin(k * 9 + b.i * 2) * .8 * Math.sin(k * Math.PI), z = q.from[1] + (q.to[1] - q.from[1]) * e + b.oz; if (k > 0 && k < 1) b.h = Math.atan2(q.to[0] - q.from[0], q.to[1] - q.from[1]); b.y = height(x, z) + .16 + Math.sin(k * Math.PI) ** .7 * (5 + b.i * .5); b.x = x; b.z = z; flap = k > 0 && k < 1 ? Math.sin(b.t * 30) : 0; pitch = k < .3 && k > 0 ? -.4 : 0; b.on = k > 0 && k < 1; }
+        const q = b.q; if (q.fly <= 0 && Math.hypot(q.x - focus.x, q.z - focus.z) > 48) return; b.t += dt; let flap = 0, pitch = 0;
+        if (q.fly > 0) { const k = Math.min(1, Math.max(0, (q.dur - q.fly) / q.dur * 1.12 - b.i * .03)), e = k * k * (3 - 2 * k), x = q.from[0] + (q.to[0] - q.from[0]) * e + b.ox + Math.sin(k * 9 + b.i * 2) * .8 * Math.sin(k * Math.PI), z = q.from[1] + (q.to[1] - q.from[1]) * e + b.oz; if (k > 0 && k < 1) b.h = Math.atan2(q.to[0] - q.from[0], q.to[1] - q.from[1]); b.y = height(x, z) + .16 + Math.sin(k * Math.PI) ** .7 * (5 + b.i * .5); b.x = x; b.z = z; flap = k > 0 && k < 1 ? Math.sin(b.t * 30) : 0; pitch = k < .3 && k > 0 ? -.4 : 0; b.on = k > 0 && k < 1; }
         else { b.on = false; b.hop -= dt; if (b.hop < 0) { b.hop = rand(.4, 2.4); if (Math.random() < .6) { b.h = rand(0, TAU); b.jx = Math.max(-1.7, Math.min(1.7, b.ox + Math.sin(b.h) * .5)); b.jz = Math.max(-1.7, Math.min(1.7, b.oz + Math.cos(b.h) * .5)); b.j = .22; } else b.peck = .5; } let up = 0; if (b.j > 0) { b.j -= dt; b.ox = damp(b.ox, b.jx, 12, dt); b.oz = damp(b.oz, b.jz, 12, dt); up = Math.sin(Math.max(0, b.j) / .22 * Math.PI) * .16; } if (b.peck > 0) { b.peck -= dt; pitch = .7 * Math.abs(Math.sin(b.peck * 13)); } b.x = q.x + b.ox; b.z = q.z + b.oz; b.y = height(b.x, b.z) + .16 + up; }
-        o.position.set(b.x, b.y, b.z); o.rotation.set(pitch, b.h, 0); o.scale.setScalar(1.35); o.updateMatrix(); inst[0].setMatrixAt(i, o.matrix); const open = q.sky || b.on;
+        o.position.set(b.x, b.y, b.z); o.rotation.set(pitch, b.h, 0); o.scale.setScalar(1.35); o.updateMatrix(); inst[0].setMatrixAt(i, o.matrix); const open = b.on;
         for (const s of [0, 1]) { const g = s ? 1 : -1; w.position.set(g * .08, .06, 0); w.rotation.set(0, open ? 0 : -g * 1.25, open ? g * flap * .9 : -g * .5); w.updateMatrix(); inst[1 + s].setMatrixAt(i, w.matrixWorld.multiplyMatrices(o.matrix, w.matrix)); }
         for (const m of inst) m.setColorAt(i, b.c); i++;
       });
