@@ -1,5 +1,6 @@
 package com.bubbacars.game;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
 import android.media.AudioManager;
@@ -122,7 +123,8 @@ public class MainActivity extends Activity {
         lastBack = now;
     }
 
-    @Override @SuppressWarnings("deprecation")
+    // Android 12 and older; newer versions use the callback registered in onCreate
+    @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation") @Override
     public void onBackPressed() { back(); }
 
     @Override
