@@ -63,3 +63,7 @@ save('engine_truck', e/np.std(e), .8, True); save('engine_tractor', engine(2, 13
 save('diesel', g, .7, True)
 for i, n in enumerate(['bird-3','bird-4','bird-5'], 1): save(f'bird{i}', fade(trim(load(n)), .02, .2), .6)
 for i, n in enumerate(['ocean_wave-1','ocean_wave-4'], 1): save(f'wave{i}', fade(load(n), .3, .6), .6)
+save('heli', seam(flt(load('helicopter-1', 3, 6.2), 'low', 3800)), .8, True)
+save('engine_prop', engine(6, 74, 1.7, [(74,3,1),(150,4,1),(300,5,.6),(900,5,.25)], .12, .7), .8, True)
+save('quack', fade(trim(load('duck-1'))), .7); save('wings', fade(trim(load('wing_flap-1'))), .6)
+n = int(1.5*SR); b = flt(rs.randn(n), 'band', [90, 1500]) + .5*flt(rs.randn(n), 'low', 160); save('burner', fade(b*(1+.25*flt(rs.randn(n),'low',9)/.02*.02), .06, .5), .7)

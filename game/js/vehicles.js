@@ -166,6 +166,92 @@ export const KINDS = {
       lamps(b, .76, 1.12, 2.28, .18); tails(b, .8, 1.15, -2.3);
     }
   },
+  dozer: {
+    name: 'Bulldozer', max: 9, accel: 9, turn: 2.8, mass: 5, len: 1.1, rad: 1.55, seat: [0, 1.75, -.35], axle: [1.1, 1, -1], act: 'blade', hue: '#ff9d1f', top: 4,
+    body(b) {
+      const c = '#ff9d1f';
+      for (const s of [-1, 1]) { b.box(TIRE, .62, .95, 3.5, s * 1.12, .5, -.1, .42); for (let i = 0; i < 9; i++) b.box('#44454f', .66, .07, .16, s * 1.12, .985, -1.4 + i * .33, .02); for (const z of [-1.25, -.5, .3, 1.05]) b.cyl('#8a8f9b', .3, .3, .66, s * 1.12, .47, z, 0, 0, Math.PI / 2).cyl(c, .13, .13, .7, s * 1.12, .47, z, 0, 0, Math.PI / 2); }
+      b.box(c, 1.5, .8, 1.7, 0, 1.25, .75, .2).box(c, 1.7, .55, 1.5, 0, 1.1, -.85, .18); cockpit(b, 1.35, 1.05, 1.4, -.45);
+      for (const x of [-.7, .7]) b.cyl(DARK, .06, .06, 1.7, x, 2.3, -1.15); b.box(DARK, 1.6, .12, .3, 0, 3.15, -1.15, .05).cyl(DARK, .09, .09, .9, .42, 1.95, 1.1).cyl('#ffb81f', .13, .16, .22, -.62, 3.3, -1.15);
+      for (const y of [1.05, 1.25, 1.45]) b.box(DARK, 1.05, .08, .05, 0, y, 1.6, .02); lamps(b, .52, 1.55, 1.55, .12);
+    },
+    extra(root, v) { const g = new T.Group(); g.position.set(0, .55, .3); g.add(mesh(new Builder().box('#c9ced6', 3.1, 1.15, .22, 0, .05, 1.85, .08, -.12).box('#c9ced6', 3.1, .16, .4, 0, -.48, 1.98, .05).box('#e0861a', .2, .24, 1.9, 1.5, -.05, .9, .06).box('#e0861a', .2, .24, 1.9, -1.5, -.05, .9, .06), paint)); root.add(g); v.blade = g; }
+  },
+  crane: {
+    name: 'Crane truck', max: 11, accel: 8, turn: 2.4, mass: 3, len: 2.1, rad: 1.4, seat: [0, 1.55, 1.9], wheel: [.62, .46, '#ffd23e'], axle: [1.1, 1.9, -1.7], act: 'boom', hue: '#f2542d', top: 5,
+    body(b) {
+      const c = '#f2542d'; b.box(DARK, 1.7, .42, 5.6, 0, .95, 0, .12).box(c, 2.2, .7, 5.7, 0, 1.25, 0, .2).box(c, 2.1, .4, .8, 0, 1.65, 2.5, .15); wheelGuard(b, c, 1.1, .7, 1.9, .82, .5); wheelGuard(b, c, 1.1, .7, -1.7, .82, .5);
+      cockpit(b, 1.75, 1.1, 1.62, 1.8); b.box(GLASS, 1.75, .45, .05, 0, 2.02, 2.4, .02, -.2).box(CHROME, 2.3, .3, .2, 0, .85, 2.9, .1).box('#ffffff', 2.24, .16, 4.4, 0, 1.2, -.4, .05);
+      for (const s of [-1, 1]) for (const z of [.6, -2.7]) b.box('#8a8f9b', .5, .2, .24, s * 1.25, .9, z, .05).box('#8a8f9b', .3, .5, .3, s * 1.42, .65, z, .06);
+      lamps(b, .8, 1.3, 2.84, .18); tails(b, .85, 1.3, -2.87);
+    },
+    extra(root, v) {
+      const t = new T.Group(); t.position.set(0, 1.62, -1.2); t.add(mesh(new Builder().cyl(DARK, .85, .85, .16, 0, 0, 0).box('#ffb81f', 1.5, .95, 1.5, 0, .55, -.1, .16).box(GLASS, .06, .5, .7, .77, .65, .15, .02), paint));
+      const g = new T.Group(); g.position.set(-.1, .9, -.4); const b = new Builder().box('#ffb81f', .5, .5, 3.6, 0, 0, 1.6, .08).box('#ffffff', .36, .36, 3, 0, 0, 4, .06); for (let i = 0; i < 6; i++) b.box(DARK, .53, .1, .16, 0, .23, .3 + i * .55, .02, 0, 0, 0); g.add(mesh(b, paint));
+      const h = new T.Group(); h.position.set(0, -.1, 5.4); h.add(mesh(new Builder().cyl(DARK, .03, .03, 1.2, 0, -.6, 0).box('#e2231a', .3, .32, .3, 0, -1.25, 0, .08).torus(CHROME, .16, .05, 0, -1.55, 0, 0, 0, .8, 4.4), paint)); g.add(h); t.add(g); root.add(t); v.boom = g; v.turret = t; v.hook = h;
+    }
+  },
+  plane: {
+    name: 'Airplane', max: 19, accel: 10, turn: 2.3, mass: 1.6, len: 1.5, rad: 1.3, seat: [0, 1.32, -.1], axle: [1.2, 1, -1], act: 'roll', hue: '#ff5a4a', top: 4, air: 11, takeoff: 7.5, grip: 5,
+    body(b) {
+      const c = '#ff5a4a', w = '#fff8ee';
+      b.ball(c, .82, .8, 2.5, 0, 1.25, -.1, 0, 0, 0, 24).ball(w, .6, .6, .62, 0, 1.25, 2.05).cyl(CHROME, .16, .2, .4, 0, 1.25, 2.65, Math.PI / 2).ball(c, .34, .34, 1.7, 0, 1.45, -2.2, .12);
+      b.box(w, 7.4, .2, 1.45, 0, 1.0, .35, .1).box(c, 1.3, .22, 1.47, 2.95, 1.0, .35, .1).box(c, 1.3, .22, 1.47, -2.95, 1.0, .35, .1).box(w, 2.9, .16, .85, 0, 1.6, -3.25, .08).box(c, .18, 1.35, .95, 0, 2.15, -3.3, .09, -.18).ball('#ffd23e', .1, .34, .34, .09, 2.2, -3.35);
+      b.cyl(DARK, .6, .6, .1, 0, 1.94, -.15).torus(w, .6, .09, 0, 1.96, -.15, Math.PI / 2).box(GLASS, .95, .45, .05, 0, 2.15, .5, .03, -.45);
+      for (const s of [-1, 1]) b.box(DARK, .12, .7, .16, s * .95, .65, .7, .04).cyl(TIRE, .34, .34, .24, s * .95, .34, .7, 0, 0, Math.PI / 2).cyl('#ffd23e', .16, .16, .27, s * .95, .34, .7, 0, 0, Math.PI / 2).ball(s < 0 ? '#ff3b30' : '#35d06b', .12, .1, .14, s * 3.72, 1.02, .5);
+      b.box(DARK, .1, .7, .12, 0, .85, -2.7, .03).cyl(TIRE, .2, .2, .16, 0, .2, -2.8, 0, 0, Math.PI / 2).box(DARK, .1, .8, .1, 0, .6, -2.76, .03);
+    },
+    extra(root, v) { const p = new T.Group(); p.position.set(0, 1.25, 2.86); p.add(mesh(new Builder().box('#3a3b45', .26, 2.7, .09, 0, 0, 0, .04).box('#ffd23e', .27, .34, .1, 0, 1.18, 0, .04).box('#ffd23e', .27, .34, .1, 0, -1.18, 0, .04).ball('#ffd23e', .2, .2, .3, 0, 0, .06), paint)); root.add(p); v.prop = p; }
+  },
+  heli: {
+    name: 'Helicopter', max: 15, accel: 12, turn: 3.4, mass: 1.5, len: .8, rad: 1.4, seat: [0, 1.32, .55], axle: [1, 1, -1], act: 'twirl', hue: '#2fb6c9', top: 5, air: 9, grip: 2.6,
+    body(b) {
+      const c = '#2fb6c9', w = '#fff8ee';
+      b.ball(c, 1.12, 1.0, 1.5, 0, 1.45, .1, 0, 0, 0, 26).ball(w, 1.0, .55, 1.4, 0, 1.0, .15, 0, 0, 0, 22).cyl(DARK, .72, .72, .1, 0, 2.12, .58).torus(w, .72, .09, 0, 2.14, .58, Math.PI / 2, 0, 0).ball(GLASS, .8, .42, .5, 0, 1.75, 1.22);
+      b.cyl(c, .17, .36, 3, 0, 1.65, -2.4, Math.PI / 2 - .06).box(c, .14, 1.15, .7, 0, 2.15, -3.75, .07, -.25).box(w, 1.3, .1, .45, 0, 1.75, -3.55, .05).ball('#ffd23e', .06, .2, .2, .1, 2.3, -3.8);
+      b.box(c, .7, .5, .9, 0, 2.45, -.55, .16).cyl(CHROME, .09, .12, .95, 0, 3.05, -.55);
+      for (const s of [-1, 1]) { b.cyl(DARK, .08, .08, 3, s * .95, .12, .1, Math.PI / 2).ball(DARK, .1, .1, .2, s * .95, .2, 1.6, -.6); for (const z of [-.6, .8]) b.cyl(DARK, .055, .055, .75, s * .82, .45, z, 0, 0, s * .32); b.ball('#ffd23e', .06, .28, .28, s * 1.08, 1.5, -.35); }
+      b.ball(LAMP, .17, .14, .12, 0, .95, 1.5);
+    },
+    extra(root, v) {
+      const p = new T.Group(); p.position.set(0, 3.5, -.55); const b = new Builder().cyl(DARK, .2, .2, .2, 0, 0, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; b.box('#3a3b45', .3, .05, 2.6, Math.sin(a) * 1.4, .05, Math.cos(a) * 1.4, .02, 0, a, 0).box('#ffd23e', .31, .055, .4, Math.sin(a) * 2.5, .05, Math.cos(a) * 2.5, .02, 0, a, 0); } p.add(mesh(b, paint)); root.add(p); v.rotor = p;
+      const t = new T.Group(); t.position.set(.18, 2.2, -3.85); t.add(mesh(new Builder().box('#3a3b45', .05, 1.2, .13, 0, 0, 0, .02).box('#3a3b45', .05, .13, 1.2, 0, 0, 0, .02), paint)); root.add(t); v.tailRotor = t;
+    }
+  },
+  balloon: {
+    name: 'Hot air balloon', max: 7, accel: 4, turn: 1.6, mass: 1.2, len: 0, rad: 1.2, seat: [0, .75, 0], axle: [.8, 1, -1], act: 'burn', hue: '#b9804b', top: 3.3, air: 12, grip: 1.2, quiet: true,
+    body(b) {
+      const t = '#b9804b'; b.box(t, 1.9, 1.15, 1.9, 0, .68, 0, .14).box('#8a5a34', 2.02, .2, 2.02, 0, 1.25, 0, .09); for (let i = 0; i < 4; i++) b.box('#a26d3c', 1.93, .07, 1.93, 0, .32 + i * .25, 0, .03);
+      for (const x of [-.85, .85]) for (const z of [-.85, .85]) b.cyl('#6b4a30', .035, .035, 3.4, x * 1.03, 2.95, z * 1.03).ball('#e9c67e', .2, .26, .2, x * 1.2, .85, z * .4);
+      b.box(CHROME, 1.0, .1, .3, 0, 3.75, -.2, .04).cyl(CHROME, .2, .15, .35, 0, 3.95, -.2);
+      const cs = ['#ff5f57', '#ffd23e', '#3fb6e8', '#ffffff', '#5ccf7a', '#ff8fc0'], pts = [[.95, 4.6], [1.6, 5.4], [2.9, 6.9], [3.75, 8.4], [4.0, 9.8], [3.6, 11.2], [2.6, 12.3], [1.2, 12.95], [.02, 13.1]].map(p => new T.Vector2(...p));
+      for (let i = 0; i < 12; i++) b.add(new T.LatheGeometry(pts, 3, i * Math.PI / 6, Math.PI / 6), cs[i % 6]); b.torus('#e2453b', .97, .09, 0, 4.6, 0, Math.PI / 2);
+    },
+    extra(root, v) { v.flame = new T.Mesh(new T.ConeGeometry(.26, 1.2, 12), new T.MeshBasicMaterial({ color: '#ffb52e' })); v.flame.position.set(0, 4.7, -.2); v.flame.visible = false; root.add(v.flame); }
+  },
+  paddle: {
+    name: 'Paddle boat', max: 6.5, accel: 6, turn: 2.4, mass: 1.3, len: .75, rad: 1.15, seat: [0, .72, -.2], axle: [1, 1, -1], act: 'quack', hue: '#ffd84a', top: 4, boat: true, grip: 2.6, quiet: true,
+    body(b) {
+      const c = '#ffd84a'; b.ball(c, 1.25, .62, 1.95, 0, .42, 0, 0, 0, 0, 26).torus('#ffffff', .82, .14, 0, .9, -.2, Math.PI / 2).cyl(DARK, .8, .8, .1, 0, .86, -.2).ball(c, .55, .26, .6, 0, .85, -1.75, .7);
+      b.ball(c, .4, .75, .42, 0, 1.15, 1.35, .15).ball(c, .56, .52, .56, 0, 1.95, 1.45).ball('#ff8a2b', .3, .1, .36, 0, 1.85, 2.02).ball('#ff8a2b', .24, .07, .28, 0, 1.75, 1.98); for (const s of [-1, 1]) b.ball('#1c1b20', .085, .1, .06, s * .28, 2.1, 1.9).ball('#ffffff', .03, .03, .03, s * .28 - .02, 2.14, 1.96).ball('#ffc21f', .16, .36, .85, s * 1.17, .66, -.25, 0, 0, s * .2);
+    },
+    extra(root, v) { v.paddles = [-1, 1].map(s => { const p = new T.Group(); p.position.set(s * .5, .35, -1.95); const b = new Builder(); for (let i = 0; i < 4; i++) b.box('#ffffff', .5, .85, .08, 0, 0, 0, .03, i * Math.PI / 4); p.add(mesh(b, paint)); root.add(p); return p; }); }
+  },
+  jetski: {
+    name: 'Jet ski', max: 17, accel: 18, turn: 3.6, mass: .8, len: .75, rad: .8, seat: [0, .85, -.35], axle: [.5, 1, -1], act: 'jet', hue: '#7bdc3a', top: 3, boat: true, grip: 2.2,
+    body(b) {
+      const c = '#7bdc3a', w = '#ffffff'; b.ball(w, .72, .42, 1.8, 0, .2, 0, 0, 0, 0, 22).ball(c, .66, .4, 1.6, 0, .45, .12, 0, 0, 0, 22).ball(c, .48, .4, .8, 0, .72, .9, -.2).box(DARK, .55, .26, 1.3, 0, .82, -.5, .12).box('#e2453b', .16, .05, 1, 0, 1.1, .85, .02, .3);
+      b.cyl(DARK, .07, .07, .6, 0, 1.25, .5, .5).cyl(DARK, .055, .055, 1.05, 0, 1.5, .37, 0, 0, Math.PI / 2).ball(GLASS, .4, .26, .08, 0, 1.32, .82, -.5).cyl(DARK, .16, .2, .3, 0, .22, -1.7, Math.PI / 2);
+    }
+  },
+  boat: {
+    name: 'Speedboat', max: 14, accel: 11, turn: 2.5, mass: 1.8, len: 1.4, rad: 1.2, seat: [0, .95, -.25], axle: [.9, 1, -1], act: 'horn', hue: '#2f6fe0', top: 3.4, boat: true, grip: 2.2,
+    body(b) {
+      const c = '#2f6fe0', w = '#ffffff'; b.box(w, 2.1, .7, 3.4, 0, .45, -.7, .26).ball(w, 1.05, .38, 2.0, 0, .45, 1.0, 0, 0, 0, 24).box(c, 2.18, .22, 3.4, 0, .68, -.7, .1).ball(c, 1.09, .13, 2.05, 0, .69, 1.0, 0, 0, 0, 24);
+      b.box('#c98b56', 1.5, .06, 1.9, 0, .84, -.8, .02).box(SEAT, 1.3, .55, .2, 0, 1.05, -.85, .08).box('#ff5f57', 1.5, .3, .5, 0, .98, -1.75, .1).box(GLASS, 1.6, .5, .05, 0, 1.12, .62, .03, -.5).box(CHROME, 1.7, .07, .07, 0, 1.33, .5, .03);
+      b.box(DARK, .5, .75, .5, 0, 1.0, -2.55, .14).box(c, .54, .2, .54, 0, 1.42, -2.55, .08).box(DARK, .2, .8, .2, 0, .3, -2.6, .05).cyl(w, .03, .03, 1.3, .8, 1.6, -2.1).box('#ff5f57', .5, .3, .04, .54, 2.1, -2.1, .01).ball('#ff4a3d', .08, .06, .1, -.3, .84, 2.4).ball('#35d06b', .08, .06, .1, .3, .84, 2.4);
+    }
+  },
 };
 
 const wheelCache = {};
@@ -193,8 +279,9 @@ export function makeVehicle(kind, tint) {
   }
   sus.add(mesh(g, paint));
   K.extra?.(sus, v);
-  const [r, w, hub] = K.wheel, [ax, zf, zr] = K.axle, [rr, rw] = K.rear || [r, w], knob = kind === 'monster' || kind === 'tractor' || kind === 'dump';
-  v.wheels = [[-ax, zf, r, w], [ax, zf, r, w], [-ax, zr, rr, rw], [ax, zr, rr, rw]].map(([x, z, R, W], i) => {
+  const [r, w, hub] = K.wheel || [], [ax, zf, zr] = K.axle, [rr, rw] = K.rear || [r, w], knob = kind === 'monster' || kind === 'tractor' || kind === 'dump' || kind === 'crane';
+  if (K.air) v.alt = v.av = v.thr = 0;
+  v.wheels = !K.wheel ? [] : [[-ax, zf, r, w], [ax, zf, r, w], [-ax, zr, rr, rw], [ax, zr, rr, rw]].map(([x, z, R, W], i) => {
     const s = new T.Group(), m = mesh(wheelGeo(R, W, hub, knob), paint);
     s.position.set(x, R, z); s.add(m); tilt.add(s); return { s, m, R, front: i < 2 };
   });
