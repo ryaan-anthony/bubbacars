@@ -6,7 +6,8 @@ Bubba is a puppy who likes cars. Wander an open island, touch any parked car or 
 ## Controls
 - Hold a finger anywhere: Bubba, or his car, heads for it. Grab him to drag him directly.
 - Tap a vehicle to get in. Tap it again for its trick. Tap Bubba and he barks.
-- Tap the ground to hop out.
+- Tap the ground to hop out. High in the air, Bubba floats down with a parachute; on the water, he swims.
+- Planes, helicopters and the balloon rise while he steers and land by themselves when he lets go. Boats stay on the lake.
 - The newest finger is in charge, so a thumb that only holds the phone does not get in the way.
 
 ## Layout
