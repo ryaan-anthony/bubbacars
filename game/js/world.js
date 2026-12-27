@@ -86,7 +86,7 @@ export function buildWorld(scene) {
     const x = i * CELL - SIZE / 2, z = j * CELL - SIZE / 2, h = H[j * (N + 1) + i], e = shore(Math.atan2(z, x)) - Math.hypot(x, z);
     pos.push(x, h, z);
     const n = .5 + .5 * Math.sin(x * .17 + Math.sin(z * .11) * 2) * Math.sin(z * .15 + 1);
-    c.set('#6fc04a').lerp(c2.set('#8fd45c'), n * .8 + R() * .12);
+    c.set('#7fb75a').lerp(c2.set('#9cc96c'), n * .8 + R() * .12);
     let dirt = 0; for (const [a, b, q] of DIRT) dirt = Math.max(dirt, clamp(1.25 - Math.hypot(x - a, z - b) / q, 0, 1)); if (dirt > 0) c.lerp(c2.set(R() < .5 ? '#c58f55' : '#bb854c'), clamp(dirt * 4, 0, 1));
     for (const [a, b, q] of SITE_HILLS) { const t = 1 - Math.hypot(x - a, z - b) / q; if (t > 0) c.lerp(c2.set(R() < .5 ? '#a0693a' : '#94602f'), clamp(t * 2.2, 0, .9)); }
     const snow = clamp((43 - Math.hypot(x - SNOW[0], z - SNOW[1]) + 3 * Math.sin(x * .3) + 2 * Math.sin(z * .37)) / 4, 0, 1); if (snow > 0) c.lerp(c2.set(R() < .5 ? '#ffffff' : '#eef7ff'), snow);
@@ -106,12 +106,12 @@ export function buildWorld(scene) {
   }
 
   // water
-  const sea = new T.Mesh(new T.CircleGeometry(700, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#38b8dc', roughness: .25, transparent: true, opacity: .86 }));
+  const sea = new T.Mesh(new T.CircleGeometry(700, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#5fb4cf', roughness: .25, transparent: true, opacity: .86 }));
   sea.position.y = -1.0; scene.add(sea);
-  const deep = new T.Mesh(new T.CircleGeometry(700, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#2a9fd0' })); deep.position.y = -2.7; scene.add(deep);
-  const pond = new T.Mesh(new T.CircleGeometry(POND[2] * .93, 40).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#4fc3e6', roughness: .15, transparent: true, opacity: .85 })); pond.position.set(POND[0], .0, POND[1]); scene.add(pond);
+  const deep = new T.Mesh(new T.CircleGeometry(700, 32).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#4b9fc0' })); deep.position.y = -2.7; scene.add(deep);
+  const pond = new T.Mesh(new T.CircleGeometry(POND[2] * .93, 40).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#6fc0d8', roughness: .15, transparent: true, opacity: .85 })); pond.position.set(POND[0], .0, POND[1]); scene.add(pond);
   { const pts = []; for (let i = 0; i < 72; i++) { const t = i / 72 * TAU, e = (1 + .06 * Math.sin(t * 3 + 1) + .05 * Math.sin(t * 5 + 2)) * 1.05, [x, z] = lakeP(Math.cos(t) * LAKE.ry * e, Math.sin(t) * LAKE.rl * e); pts.push(new T.Vector2(x, -z)); }
-    const m = new T.Mesh(new T.ShapeGeometry(new T.Shape(pts)).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#3fb4e0', roughness: .12, transparent: true, opacity: .84 })); m.position.y = LAKE.y; m.receiveShadow = true; scene.add(m); }
+    const m = new T.Mesh(new T.ShapeGeometry(new T.Shape(pts)).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: '#62b3d2', roughness: .12, transparent: true, opacity: .84 })); m.position.y = LAKE.y; m.receiveShadow = true; scene.add(m); }
   const foamP = [], foamI = [];
   for (let i = 0; i <= 320; i++) { const a = i / 320 * TAU, r = shore(a) - 1; for (const o of [-.35, .45]) foamP.push(Math.cos(a) * (r + o), 0, Math.sin(a) * (r + o)); if (i < 320) foamI.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3); }
   const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(foamP, 3)); fg.setIndex(foamI);

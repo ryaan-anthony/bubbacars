@@ -9,8 +9,16 @@ import { makeCritters } from './critters.js';
 const $ = i => document.getElementById(i), TAU = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a);
 const canvas = $('c');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.25;
-const scene = new T.Scene(); scene.background = new T.Color('#a9e2f7'); scene.fog = new T.Fog('#a9e2f7', 60, 190);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.CustomToneMapping; renderer.toneMappingExposure = 1.08;
+// One soft, sun-washed grade for everything: calmer colours, lifted shadows, a little warmth
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
+  color = pow( NeutralToneMapping( color ), vec3( .4545 ) );
+  float l = dot( color, vec3( .3, .59, .11 ) );
+  color = mix( vec3( l ), color, .84 );
+  color = mix( vec3( .17, .14, .20 ), vec3( 1., .985, .95 ), color );
+  return pow( clamp( color, 0., 1. ), vec3( 2.2 ) );
+}`);
+const scene = new T.Scene(); scene.background = new T.Color('#b5dcea'); scene.fog = new T.Fog('#b5dcea', 60, 190);
 const cam = new T.PerspectiveCamera(42, 1, .5, 420);
 scene.add(new T.HemisphereLight('#e4f5ff', '#9cc474', 1.75));
 const sun = new T.DirectionalLight('#fff0cf', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
