@@ -371,12 +371,13 @@ function visuals(dt) {
 }
 let camInit = false, last = 0, acc = 0, frames = 0, slow = 0, dpr = Math.min(devicePixelRatio || 1, 2);
 function size() { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
-addEventListener('resize', size); size();
+// resizing wipes the picture, so do it right before drawing the next one
+let stale = false; addEventListener('resize', () => { stale = true; }); size();
 function tick(dt) { acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 4) { step(1 / 60); acc -= 1 / 60; } if (n > 4) acc = 0; visuals(dt); }
 function loop(t) {
-  requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; tick(Math.min(raw, .06)); renderer.render(scene, cam);
+  requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; tick(Math.min(raw, .06)); if (stale) { stale = false; size(); } renderer.render(scene, cam);
   // on slower phones, lower the resolution until it runs smoothly
-  if (++frames > 40 && raw < .3) { slow = raw > .025 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && dpr > .9) { dpr = Math.max(.9, dpr * .82); slow = 0; size(); } }
+  if (++frames > 40 && raw < .3) { slow = raw > .025 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && dpr > .9) { dpr = Math.max(.9, dpr * .82); slow = 0; stale = true; } }
 }
 document.body.classList.add('ready');
 if (location.hash === '#test') window.G = { tick, render: () => renderer.render(scene, cam), cars, bubba, act, hopOut, begin, keys, toys, renderer, cam, scene, critters, lakeD, lakeP, LAKE, grab, rest, shore, snd, screen, height, hopIn, get target() { return tapTarget; }, tapAt }; else requestAnimationFrame(t => { last = t; loop(t); });
