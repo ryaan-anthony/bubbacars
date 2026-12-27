@@ -9,8 +9,16 @@ import { makeCritters } from './critters.js';
 const $ = i => document.getElementById(i), TAU = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a);
 const canvas = $('c');
 const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.25;
-const scene = new T.Scene(); scene.background = new T.Color('#a9e2f7'); scene.fog = new T.Fog('#a9e2f7', 60, 190);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.CustomToneMapping; renderer.toneMappingExposure = 1.08;
+// One soft, sun-washed grade for everything: calmer colours, lifted shadows, a little warmth
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
+  color = pow( NeutralToneMapping( color ), vec3( .4545 ) );
+  float l = dot( color, vec3( .3, .59, .11 ) );
+  color = mix( vec3( l ), color, .84 );
+  color = mix( vec3( .17, .14, .20 ), vec3( 1., .985, .95 ), color );
+  return pow( clamp( color, 0., 1. ), vec3( 2.2 ) );
+}`);
+const scene = new T.Scene(); scene.background = new T.Color('#b5dcea'); scene.fog = new T.Fog('#b5dcea', 60, 190);
 const cam = new T.PerspectiveCamera(42, 1, .5, 420);
 scene.add(new T.HemisphereLight('#e4f5ff', '#9cc474', 1.75));
 const sun = new T.DirectionalLight('#fff0cf', 2.7); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
@@ -363,12 +371,13 @@ function visuals(dt) {
 }
 let camInit = false, last = 0, acc = 0, frames = 0, slow = 0, dpr = Math.min(devicePixelRatio || 1, 2);
 function size() { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
-addEventListener('resize', size); size();
+// resizing wipes the picture, so do it right before drawing the next one
+let stale = false; addEventListener('resize', () => { stale = true; }); size();
 function tick(dt) { acc += dt; let n = 0; while (acc >= 1 / 60 && n++ < 4) { step(1 / 60); acc -= 1 / 60; } if (n > 4) acc = 0; visuals(dt); }
 function loop(t) {
-  requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; tick(Math.min(raw, .06)); renderer.render(scene, cam);
+  requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (raw <= 0) return; tick(Math.min(raw, .06)); if (stale) { stale = false; size(); } renderer.render(scene, cam);
   // on slower phones, lower the resolution until it runs smoothly
-  if (++frames > 40 && raw < .3) { slow = raw > .025 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && dpr > .9) { dpr = Math.max(.9, dpr * .82); slow = 0; size(); } }
+  if (++frames > 40 && raw < .3) { slow = raw > .025 ? slow + 1 : Math.max(0, slow - .5); if (slow > 45 && dpr > .9) { dpr = Math.max(.9, dpr * .82); slow = 0; stale = true; } }
 }
 document.body.classList.add('ready');
 if (location.hash === '#test') window.G = { tick, render: () => renderer.render(scene, cam), cars, bubba, act, hopOut, begin, keys, toys, renderer, cam, scene, critters, lakeD, lakeP, LAKE, grab, rest, shore, snd, screen, height, hopIn, get target() { return tapTarget; }, tapAt }; else requestAnimationFrame(t => { last = t; loop(t); });

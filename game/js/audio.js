@@ -12,6 +12,8 @@ export function start() {
     for (const n in raw) raw[n].then(b => b && A.decodeAudioData(b)).then(b => { if (b) buf[n] = b; }).catch(() => { });
   } catch (e) { A = null; }
 }
+// iPhones only allow sound from a finished tap, and stop it after a call or a trip to the home screen
+for (const t of ['pointerup', 'touchend', 'click', 'keyup']) addEventListener(t, () => { if (A && A.state !== 'running' && !document.hidden) A.resume().catch(() => { }); }, true);
 export const ready = () => Object.keys(buf).length;
 export function mute(m) { muted = m; if (A) out.gain.setTargetAtTime(m ? 0 : .85, A.currentTime, .03); }
 export const pause = p => { if (A) p ? A.suspend() : A.resume(); };
