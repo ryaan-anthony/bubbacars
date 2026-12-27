@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <title>BubbaCars</title>
 <meta name="claude:search" content="BubbaCars, a gentle 3D open-map driving game for young kids. Bubba the puppy wanders a sunny toy island, dragged by finger, touches a parked car or truck to hop in, and drives around with other dogs, bumping like bumper cars. Works by touch on phones and tablets, or with a keyboard.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 @font-face{font-family:Chango;src:url(fonts/chango.woff2) format('woff2');font-display:swap}
 :root{color-scheme:light}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#b5dcea;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
 button{border:0;padding:0;background:none;touch-action:none;cursor:pointer}
@@ -18,7 +18,7 @@ button{border:0;padding:0;background:none;touch-action:none;cursor:pointer}
 <body>
 <canvas id="c" aria-label="BubbaCars game: drag Bubba to move him, tap a car to get in and again for its trick, tap the ground to get out"></canvas>
 <style>
-#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(20px,5vh) 16px max(24px,6vh);pointer-events:none;transition:opacity .35s,transform .35s}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(20px,5vh,env(safe-area-inset-top)) 16px max(24px,6vh,env(safe-area-inset-bottom));pointer-events:none;transition:opacity .35s,transform .35s}
 .playing #title{opacity:0;transform:scale(1.12);visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s .35s}
 h1{margin:0;font:400 clamp(44px,12vmin,104px)/1 Chango,"Arial Black",sans-serif;color:#fffaf0;-webkit-text-stroke:clamp(10px,2.4vmin,20px) #cf5a55;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #8e3f45);text-align:center}
 #play{width:clamp(96px,24vmin,150px);aspect-ratio:1;border-radius:50%;background:#f3c969;border:7px solid #fffaf0;box-shadow:0 8px 0 #cc9a4a;display:grid;place-items:center;animation:beat 1.3s ease-in-out infinite;opacity:0;transition:opacity .3s}
@@ -30,7 +30,7 @@ h1{margin:0;font:400 clamp(44px,12vmin,104px)/1 Chango,"Arial Black",sans-serif;
 .b svg{width:62%;height:62%}
 .b:active{translate:0 4px}
 .b:focus-visible{outline:4px solid #22252e;outline-offset:3px}
-#snd{right:16px;top:16px;width:50px;height:50px;border-width:3px;background:#22252e66}
+#snd{right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:50px;height:50px;border-width:3px;background:#22252e66}
 #snd .x{display:none}#snd.off .x{display:block}#snd.off .w{display:none}
 #hint{position:fixed;left:0;top:0;width:84px;opacity:0;transition:opacity .4s;pointer-events:none}
 #hint.show{opacity:1}
